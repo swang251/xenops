@@ -170,7 +170,11 @@ format the commands."
     ;; temporary fix to convert 8dot3 short file name into the long file name on Windows, 
     ;; as it is not supported by MIKTEX in newer versions
     ;; see https://miktex.org/announcement/miktex-2-9-7440
-    (let* ((dir (f-join (w32-long-file-name temporary-file-directory) "xenops"))
+    (let* ((tmp-dir (if (and (eq system-type 'windows-nt)
+                             (fboundp 'w32-long-file-name)) ; if it is on windows and w32-long-file-name function exists
+                        (w32-long-file-name temporary-file-directory)
+                        temporary-file-directory))
+           (dir (f-join tmp-dir "xenops"))
            (base-name (f-base cache-file))
            (make-file-name (lambda (ext) (f-join dir (concat base-name "." ext))))
            (tex-file (funcall make-file-name "tex"))
